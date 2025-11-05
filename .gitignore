@@ -1,0 +1,181 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# PyTorch
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+checkpoints/
+runs/
+lightning_logs/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+.jupyter/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# Datasets (too large for Git)
+data/raw/kitti/
+data/raw/nuscenes/
+data/raw/waymo/
+data/raw/gtsrb/
+data/processed/
+data/poisoned/
+data/synthetic/
+*.tar.gz
+*.zip
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Models (too large for Git)
+models/pretrained/*.pth
+models/pretrained/*.pt
+models/clean/*.pth
+models/clean/*.pt
+models/poisoned/*.pth
+models/poisoned/*.pt
+models/defended/*.pth
+models/defended/*.pt
+*.onnx
+*.tflite
+
+# Results
+results/*/metrics/*.json
+results/*/plots/*.png
+results/*/plots/*.pdf
+results/*/logs/*.log
+results/**/sensor_logs/
+*.mp4
+*.avi
+*.gif
+
+# CARLA
+CarlaUE4/
+CARLA_*/
+PythonAPI/
+*.egg
+
+# Simulation logs
+*.tr
+*.pcap
+*.log
+simulation_logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.cache
+.cache/
+
+# Documentation build
+docs/_build/
+docs/_static/
+docs/_templates/
+site/
+
+# LaTeX
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.toc
+paper/*.lof
+paper/*.lot
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets
+.env
+.env.local
+credentials.json
+*.key
+*.pem
+secrets/
+
+# Large files
+*.bin
+*.tar
+*.tgz
+*.rar
+*.7z
+
+# Experiment data
+experiments/*/results/
+experiments/*/logs/
+experiments/**/checkpoints/
+
+# Benchmarking
+benchmarks/results/
+*.prof
+*.svg
+
+# Docker
+*.dockerignore
+
+# Keep directory structure with .gitkeep
+!.gitkeep
+
+# Allow specific files
+!models/pretrained/.gitkeep
+!data/raw/.gitkeep
+!results/.gitkeep
+!experiments/.gitkeep

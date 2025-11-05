@@ -1,0 +1,126 @@
+# AV-Security-Data-Poisoning Dependencies
+# Python 3.9+
+
+# Deep Learning Frameworks
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+tensorflow>=2.12.0  # Secondary framework for comparisons
+
+# Computer Vision
+opencv-python>=4.7.0
+opencv-contrib-python>=4.7.0
+Pillow>=9.5.0
+imageio>=2.27.0
+scikit-image>=0.20.0
+
+# Object Detection & Segmentation
+detectron2>=0.6  # Facebook's detection framework
+mmdet>=3.0.0  # MMDetection for comparisons
+mmcv-full>=2.0.0  # MMDetection dependency
+pycocotools>=2.0.6  # COCO evaluation
+
+# Point Cloud Processing (LiDAR)
+open3d>=0.17.0
+pypcd>=0.1.1
+
+# Data Processing
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+scikit-learn>=1.2.0
+h5py>=3.8.0
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.14.0
+
+# CARLA Client (Python API)
+# Note: CARLA should be installed separately, this is for the Python client
+carla>=0.9.15  # Will be installed from CARLA distribution
+
+# GPS & Localization
+pyproj>=3.5.0  # Coordinate transformations
+geopy>=2.3.0  # Geographic calculations
+
+# Configuration & Logging
+pyyaml>=6.0
+python-dotenv>=1.0.0
+colorlog>=6.7.0
+tqdm>=4.65.0
+
+# Experiment Tracking
+tensorboard>=2.12.0
+wandb>=0.15.0  # Weights & Biases (optional)
+mlflow>=2.3.0  # MLflow tracking (optional)
+
+# Testing
+pytest>=7.3.0
+pytest-cov>=4.0.0
+pytest-xdist>=3.2.0  # Parallel testing
+pytest-timeout>=2.1.0
+hypothesis>=6.75.0  # Property-based testing
+
+# Code Quality
+black>=23.3.0  # Code formatting
+isort>=5.12.0  # Import sorting
+flake8>=6.0.0  # Linting
+pylint>=2.17.0  # Advanced linting
+mypy>=1.2.0  # Type checking
+bandit>=1.7.5  # Security scanning
+
+# Documentation
+sphinx>=6.2.0  # Documentation generation
+sphinx-rtd-theme>=1.2.0  # ReadTheDocs theme
+sphinx-autodoc-typehints>=1.23.0
+
+# Jupyter
+jupyter>=1.0.0
+jupyterlab>=4.0.0
+ipywidgets>=8.0.0
+notebook>=6.5.0
+
+# Adversarial ML Libraries
+cleverhans>=4.0.0  # Adversarial attack library
+foolbox>=3.3.0  # Adversarial robustness
+advertorch>=0.2.4  # Adversarial training
+
+# Data Augmentation
+albumentations>=1.3.0  # Image augmentation
+imgaug>=0.4.0  # Image augmentation
+
+# Utilities
+requests>=2.28.0
+urllib3>=1.26.0
+psutil>=5.9.0  # System monitoring
+GPUtil>=1.4.0  # GPU monitoring
+
+# Parallel Processing
+joblib>=1.2.0
+dask>=2023.4.0  # Parallel computing
+
+# Statistical Analysis
+statsmodels>=0.14.0
+pingouin>=0.5.3  # Statistical tests
+
+# Data Version Control (optional)
+dvc[s3]>=2.55.0  # Data versioning
+
+# API & Web (for future dashboard)
+fastapi>=0.95.0
+uvicorn>=0.22.0
+httpx>=0.24.0
+
+# Database (for results storage)
+sqlalchemy>=2.0.0
+sqlite>=3.41.0
+
+# Command Line Interface
+click>=8.1.0
+rich>=13.3.0  # Beautiful CLI output
+
+# Miscellaneous
+python-dateutil>=2.8.2
+pytz>=2023.3
+tabulate>=0.9.0

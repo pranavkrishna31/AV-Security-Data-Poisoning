@@ -1,0 +1,159 @@
+# Docker Compose configuration for AV-Security-Data-Poisoning
+version: '3.8'
+
+services:
+  # Main application container
+  av-security:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: av-security-main
+    image: av-security:latest
+
+    # GPU support (requires nvidia-docker2)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # Environment variables
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - PYTHONUNBUFFERED=1
+      - JUPYTER_ENABLE_LAB=yes
+
+    # Volume mounts
+    volumes:
+      - ./src:/workspace/src
+      - ./tests:/workspace/tests
+      - ./config:/workspace/config
+      - ./scripts:/workspace/scripts
+      - ./notebooks:/workspace/notebooks
+      - ./data:/workspace/data
+      - ./models:/workspace/models
+      - ./results:/workspace/results
+      - ./logs:/workspace/logs
+
+    # Ports
+    ports:
+      - "8888:8888"  # Jupyter Lab
+      - "6006:6006"  # TensorBoard
+      - "5000:5000"  # MLflow
+
+    # Working directory
+    working_dir: /workspace
+
+    # Command (start Jupyter Lab by default)
+    command: >
+      bash -c "jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+      --NotebookApp.token='' --NotebookApp.password=''"
+
+    # Keep container running
+    stdin_open: true
+    tty: true
+
+    # Network
+    networks:
+      - av-network
+
+  # CARLA Simulator container (optional, run separately)
+  carla-simulator:
+    image: carlasim/carla:0.9.15
+    container_name: carla-simulator
+
+    # GPU support
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # Environment
+    environment:
+      - DISPLAY=${DISPLAY}
+      - SDL_VIDEODRIVER=x11
+
+    # Volumes for X11 forwarding
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+    # Ports
+    ports:
+      - "2000-2002:2000-2002"  # CARLA server ports
+
+    # Command (run CARLA server in offscreen mode)
+    command: /bin/bash -c "./CarlaUE4.sh -RenderOffScreen -quality-level=Low"
+
+    # Network
+    networks:
+      - av-network
+
+    # Profiles (don't start by default, only when needed)
+    profiles:
+      - carla
+
+  # TensorBoard container (optional, for monitoring)
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: av-tensorboard
+
+    # Volumes
+    volumes:
+      - ./logs:/logs
+      - ./runs:/runs
+
+    # Ports
+    ports:
+      - "6007:6006"
+
+    # Command
+    command: tensorboard --logdir=/logs --host=0.0.0.0 --port=6006
+
+    # Network
+    networks:
+      - av-network
+
+    # Profiles (optional service)
+    profiles:
+      - monitoring
+
+  # MLflow tracking server (optional)
+  mlflow:
+    image: python:3.9-slim
+    container_name: av-mlflow
+
+    # Install MLflow
+    command: >
+      bash -c "pip install mlflow>=2.3.0 &&
+      mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow.db --default-artifact-root /mlflow/artifacts"
+
+    # Volumes
+    volumes:
+      - ./mlflow:/mlflow
+
+    # Ports
+    ports:
+      - "5001:5000"
+
+    # Network
+    networks:
+      - av-network
+
+    # Profiles (optional service)
+    profiles:
+      - tracking
+
+networks:
+  av-network:
+    driver: bridge
+
+volumes:
+  data:
+  models:
+  results:
+  logs:
