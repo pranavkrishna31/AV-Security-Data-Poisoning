@@ -550,7 +550,7 @@ graph TB
 
     A7 --> A7_Details["• Malicious V2V messages<br/>• Infrastructure data poison<br/>• Platooning attacks<br/>Target: Cooperative perception"]
 
-    style Root fill:#c62828,stroke:#8e0000,stroke-width:3px,color:#fff
+    style Root fill:#c62828,stroke:#8e0000,stroke-width:3px
     style Training_Time fill:#ff6b6b,stroke:#c92a2a
     style Inference_Time fill:#ff922b,stroke:#e8590c
     style A1 fill:#fa5252,stroke:#c92a2a
