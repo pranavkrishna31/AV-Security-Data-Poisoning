@@ -738,21 +738,24 @@ Phase:   Phase 1    |  Phase 2    |  Phase 3    |  Phase 4    | Ph 5
 
 ### Computational Resources
 
-**Hardware**:
-- GPU: NVIDIA RTX 3090 / A100 (24GB+ VRAM) - $1500-$10,000
-- CPU: 16+ cores recommended
-- RAM: 32GB+ system memory
-- Storage: 500GB+ SSD (datasets ~200GB, results ~100GB, models ~50GB)
+**Hardware** (CPU-Only, No GPU Required):
+- CPU: Any modern CPU (Intel i5/i7, AMD Ryzen, Apple M1/M2)
+- RAM: 8GB minimum, 16GB recommended
+- Storage: 100GB+ free space (datasets ~50GB subset, results ~20GB, models ~10GB)
+- Platform: Windows 10/11, macOS, or Linux
 
 **Software** (all open-source, $0):
-- CARLA 0.9.15
-- PyTorch 2.0+
+- CARLA 0.9.15 (optional, can use synthetic data alternatives)
+- PyTorch 2.0+ (CPU version)
 - Python 3.9+
-- Docker
+- Docker (optional, native installation works)
 - Git
 
-**Cloud Computing** (optional):
-- AWS/GCP/Azure GPU instances: $500-$2000 for 20 weeks if needed
+**Cloud Computing** (100% FREE):
+- Google Colab FREE tier (CPU or optional GPU)
+- Kaggle Notebooks FREE (CPU or optional GPU)
+- GitHub Codespaces FREE tier (60 hours/month)
+- **NO AWS/GCP/Azure required** - entirely free services
 
 ### Human Resources
 
@@ -776,13 +779,13 @@ Phase:   Phase 1    |  Phase 2    |  Phase 3    |  Phase 4    | Ph 5
 
 | Risk | Probability | Impact | Mitigation |
 |------|-------------|--------|------------|
-| CARLA installation fails | Medium | High | Use Docker, detailed documentation |
-| Dataset download failures | Low | Medium | Multiple mirrors, resumable downloads |
-| GPU memory overflow | Medium | High | Batch size tuning, gradient accumulation |
+| CARLA installation fails | Medium | Low | Use synthetic data, CARLA optional for CPU-only |
+| Dataset download failures | Low | Medium | Use smaller subsets, resumable downloads |
+| CPU training too slow | Medium | Medium | Use pretrained models, smaller datasets, Colab |
 | Attack success rate too low | Low | High | Iterate on attack design, try adaptive attacks |
 | Defense overhead too high | Medium | High | Optimize code, use efficient algorithms |
 | Test failures | Medium | Medium | Comprehensive testing, CI/CD |
-| Simulation performance | Medium | Medium | Optimize scenarios, use headless CARLA |
+| Cross-platform issues | Low | Medium | Test on Windows/Mac/Linux, use Python venv |
 
 ### Research Risks
 

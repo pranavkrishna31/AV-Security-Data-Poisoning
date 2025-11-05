@@ -123,15 +123,28 @@ AV-Security-Data-Poisoning/
 
 ## Quick Start
 
-### Prerequisites
+### 🚀 One-Click Setup
 
-- Python 3.9+
-- CUDA 11.8+ (for GPU acceleration)
-- Docker (optional, recommended for reproducibility)
-- 32GB+ RAM
-- 500GB+ storage (for datasets)
+**Choose your platform:**
 
-### Installation
+| Platform | Setup Method | Time | Cost |
+|----------|--------------|------|------|
+| **Windows** | Run `scripts/setup/setup_windows.bat` | 5 min | $0 |
+| **Mac/Linux** | Run `scripts/setup/setup_mac_linux.sh` | 5 min | $0 |
+| **Google Colab** | Open `notebooks/00_setup_colab.ipynb` | 2 min | $0 |
+
+**Detailed guide**: See [docs/FREE-SETUP-GUIDE.md](docs/FREE-SETUP-GUIDE.md) for complete instructions.
+
+### Prerequisites (100% Free, No GPU Required)
+
+- **Python 3.9+** (works on Windows, Mac, Linux)
+- **8GB RAM minimum** (16GB recommended)
+- **50GB free storage** (for dataset subsets)
+- **Any CPU** (Intel, AMD, Apple Silicon)
+- **No GPU required** - runs on CPU (optional GPU support for faster training)
+- **100% Free** - no AWS/GCP accounts needed
+
+### Installation (Windows, Mac, Linux)
 
 ```bash
 # Clone the repository
@@ -140,32 +153,42 @@ cd AV-Security-Data-Poisoning
 
 # Create virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Install dependencies
+# Activate virtual environment
+# On Windows:
+venv\Scripts\activate
+# On Mac/Linux:
+source venv/bin/activate
+
+# Install CPU-friendly dependencies
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 pip install -r docker/requirements.txt
 
-# Setup CARLA (see docs/06-SIMULATION.md for details)
-./scripts/setup/setup_carla.sh
-
-# Download datasets (see docs/05-DATASETS.md)
-python scripts/data/download_kitti.py
-python scripts/data/download_nuscenes.py
+# Verify installation
+python -c "import torch; print(f'PyTorch {torch.__version__} installed successfully')"
 ```
 
-### Docker Setup (Recommended)
+### Google Colab Setup (Alternative - 100% Free)
+
+```python
+# In Google Colab notebook
+!git clone https://github.com/yourusername/AV-Security-Data-Poisoning.git
+%cd AV-Security-Data-Poisoning
+!pip install -r docker/requirements.txt
+
+# Mount Google Drive for data storage
+from google.colab import drive
+drive.mount('/content/drive')
+```
+
+### Docker Setup (Optional)
+
+Docker is **optional** - you can run everything natively on Windows/Mac/Linux.
 
 ```bash
-# Build Docker image
+# Only if you prefer Docker
 docker build -t av-security:latest -f docker/Dockerfile .
-
-# Run with GPU support
 docker-compose up
-
-# Or run specific experiments
-docker run --gpus all -v $(pwd)/data:/data -v $(pwd)/results:/results \
-  av-security:latest python scripts/simulation/run_carla_scenario.py \
-  --exp exp_002_training_poison
 ```
 
 ### Running Experiments

@@ -378,12 +378,62 @@ Each decision follows this structure:
 
 ---
 
+---
+
+### DEC-011: CPU-Only, Free, Cross-Platform Approach
+
+**Date**: 2025-01-05
+**Status**: Accepted
+
+**Context**: User wants the project to be accessible, free, and runnable on any system without GPU requirements or cloud service costs.
+
+**Decision**:
+- **CPU-Only**: No GPU required, runs on any modern CPU
+- **100% Free**: No AWS/GCP/Azure accounts needed
+- **Cross-Platform**: Windows 10/11, macOS, Linux, Google Colab
+- **Optional GPU**: Can use free Google Colab/Kaggle GPUs if available
+- **Docker Optional**: Native Python installation preferred
+
+**Alternatives Considered**:
+1. GPU-required approach (excluded - not accessible)
+2. Cloud-required approach (excluded - costs money)
+3. Linux-only approach (excluded - not cross-platform)
+
+**Rationale**:
+- **Accessibility**: Anyone can run the project without hardware purchases
+- **Cost**: $0 total cost - no cloud accounts, no GPU needed
+- **Reproducibility**: Works on Windows, Mac, Linux equally
+- **Flexibility**: Optional GPU acceleration via free Colab/Kaggle
+- **Educational**: Students/researchers can run without budget
+- **Open Science**: Truly open and accessible research
+
+**Consequences**:
+- ✅ Zero cost barrier to entry
+- ✅ Maximum accessibility and reproducibility
+- ✅ Cross-platform compatibility
+- ⚠️ Training may be slower on CPU (mitigated: pretrained models, smaller datasets)
+- ⚠️ Need to optimize for CPU performance
+- ⚠️ CARLA may be optional (CPU-intensive simulator)
+
+**Implementation Changes**:
+- Use CPU-optimized PyTorch
+- Use pretrained models (transfer learning)
+- Use smaller dataset subsets (KITTI subset instead of full nuScenes)
+- Make CARLA optional (use synthetic data alternatives)
+- Optimize batch sizes for 8GB RAM systems
+- Test on Windows, Mac, Linux
+- Provide Google Colab notebooks
+
+**Related Decisions**: DEC-004, DEC-005, DEC-006, DEC-009
+
+---
+
 ## Future Decisions
 
 **Pending**:
-- DEC-011: Model architecture selection (YOLOv8 vs. YOLOv9)
-- DEC-012: GPU selection (RTX 3090 vs. A100)
-- DEC-013: Publication venue (IEEE S&P vs. USENIX Security vs. CCS)
+- DEC-012: Model architecture selection (YOLOv8 vs. smaller models)
+- DEC-013: Dataset size optimization (KITTI subset vs. full dataset)
+- DEC-014: Publication venue (IEEE S&P vs. USENIX Security vs. CCS)
 
 ---
 
