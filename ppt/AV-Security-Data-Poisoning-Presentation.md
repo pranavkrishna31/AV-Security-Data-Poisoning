@@ -143,12 +143,23 @@ graph LR
         OS4["ISO 26262<br/>Compliance"]
     end
 
-    Current_Research -.->|Gaps| Missing_Coverage
-    Missing_Coverage -->|Addressed By| Our_Solution
+    CR1 & CR2 & CR3 & CR4 -.->|Gaps| MC1
+    MC1 & MC2 & MC3 & MC4 & MC5 & MC6 -->|Addressed By| OS1
 
-    style Current_Research fill:#fff3bf,stroke:#f59f00
-    style Missing_Coverage fill:#ff8787,stroke:#c92a2a
-    style Our_Solution fill:#b2f2bb,stroke:#2f9e44
+    style CR1 fill:#fff3bf,stroke:#f59f00
+    style CR2 fill:#fff3bf,stroke:#f59f00
+    style CR3 fill:#fff3bf,stroke:#f59f00
+    style CR4 fill:#fff3bf,stroke:#f59f00
+    style MC1 fill:#ff8787,stroke:#c92a2a
+    style MC2 fill:#ff8787,stroke:#c92a2a
+    style MC3 fill:#ff8787,stroke:#c92a2a
+    style MC4 fill:#ff8787,stroke:#c92a2a
+    style MC5 fill:#ff8787,stroke:#c92a2a
+    style MC6 fill:#ff8787,stroke:#c92a2a
+    style OS1 fill:#b2f2bb,stroke:#2f9e44
+    style OS2 fill:#b2f2bb,stroke:#2f9e44
+    style OS3 fill:#b2f2bb,stroke:#2f9e44
+    style OS4 fill:#b2f2bb,stroke:#2f9e44
 ```
 
 **Why This Matters:**
@@ -235,18 +246,48 @@ graph TB
         O5["Research<br/>Paper"]
     end
 
-    DS1 & DS2 & DS3 & DS4 --> Attack_Layer
-    Attack_Layer --> Model_Layer
-    Model_Layer --> Defense_Layer
-    Defense_Layer --> Simulation_Layer
-    Simulation_Layer --> Output_Layer
+    DS1 --> A1
+    DS2 --> A1
+    DS3 --> A1
+    DS4 --> A1
+    A1 --> M1
+    A2 --> M1
+    M1 --> D1
+    M2 --> D1
+    D1 --> S1
+    D2 --> S1
+    S1 --> O1
+    S2 --> O1
 
-    style Input_Layer fill:#e3f2fd,stroke:#1976d2
-    style Attack_Layer fill:#ffebee,stroke:#c62828
-    style Model_Layer fill:#f3e5f5,stroke:#7b1fa2
-    style Defense_Layer fill:#e8f5e9,stroke:#2e7d32
-    style Simulation_Layer fill:#fff3e0,stroke:#ef6c00
-    style Output_Layer fill:#fce4ec,stroke:#c2185b
+    style DS1 fill:#e3f2fd,stroke:#1976d2
+    style DS2 fill:#e3f2fd,stroke:#1976d2
+    style DS3 fill:#e3f2fd,stroke:#1976d2
+    style DS4 fill:#e3f2fd,stroke:#1976d2
+    style A1 fill:#ffebee,stroke:#c62828
+    style A2 fill:#ffebee,stroke:#c62828
+    style A3 fill:#ffebee,stroke:#c62828
+    style A4 fill:#ffebee,stroke:#c62828
+    style A5 fill:#ffebee,stroke:#c62828
+    style A6 fill:#ffebee,stroke:#c62828
+    style A7 fill:#ffebee,stroke:#c62828
+    style M1 fill:#f3e5f5,stroke:#7b1fa2
+    style M2 fill:#f3e5f5,stroke:#7b1fa2
+    style M3 fill:#f3e5f5,stroke:#7b1fa2
+    style M4 fill:#f3e5f5,stroke:#7b1fa2
+    style D1 fill:#e8f5e9,stroke:#2e7d32
+    style D2 fill:#e8f5e9,stroke:#2e7d32
+    style D3 fill:#e8f5e9,stroke:#2e7d32
+    style D4 fill:#e8f5e9,stroke:#2e7d32
+    style D5 fill:#e8f5e9,stroke:#2e7d32
+    style S1 fill:#fff3e0,stroke:#ef6c00
+    style S2 fill:#fff3e0,stroke:#ef6c00
+    style S3 fill:#fff3e0,stroke:#ef6c00
+    style S4 fill:#fff3e0,stroke:#ef6c00
+    style O1 fill:#fce4ec,stroke:#c2185b
+    style O2 fill:#fce4ec,stroke:#c2185b
+    style O3 fill:#fce4ec,stroke:#c2185b
+    style O4 fill:#fce4ec,stroke:#c2185b
+    style O5 fill:#fce4ec,stroke:#c2185b
 ```
 
 **Differentiators:**
@@ -329,18 +370,36 @@ graph TB
         Log_Store["Logs<br/>(Colored Console + File)"]
     end
 
-    Application_Layer --> Core_Security_Layer
-    Core_Security_Layer --> Data_Processing_Layer
-    Data_Processing_Layer --> Model_Layer
-    Model_Layer --> Simulation_Layer
-    Simulation_Layer --> Storage_Layer
+    UI --> Attack_Engine
+    CLI --> Attack_Engine
+    Attack_Engine --> Data_Loader
+    Defense_Engine --> Data_Loader
+    Validation --> Perception_Models
+    Planning_Models --> CARLA
+    Safety_Monitor --> Config_Store
 
-    style Application_Layer fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
-    style Core_Security_Layer fill:#ffebee,stroke:#c62828,stroke-width:2px
-    style Data_Processing_Layer fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
-    style Model_Layer fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
-    style Simulation_Layer fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
-    style Storage_Layer fill:#fafafa,stroke:#616161,stroke-width:2px
+    style UI fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style CLI fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style Notebooks fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style Attack_Engine fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style Defense_Engine fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style Detection_Module fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style Response_Module fill:#ffebee,stroke:#c62828,stroke-width:2px
+    style Data_Loader fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Poisoning_Module fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Augmentation fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Validation fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Perception_Models fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style Localization_Models fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style Planning_Models fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    style CARLA fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    style Scenario_Manager fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    style Sensor_Simulator fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    style Safety_Monitor fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    style Config_Store fill:#fafafa,stroke:#616161,stroke-width:2px
+    style Model_Store fill:#fafafa,stroke:#616161,stroke-width:2px
+    style Result_Store fill:#fafafa,stroke:#616161,stroke-width:2px
+    style Log_Store fill:#fafafa,stroke:#616161,stroke-width:2px
 ```
 
 **Five Core Modules:**
@@ -1100,34 +1159,34 @@ gantt
     title 20-Week Development Roadmap
     dateFormat YYYY-MM-DD
 
-    section Phase 1: Foundation
+    section Phase 1 Foundation
     Project Setup & Documentation           :done, p1_1, 2025-01-01, 5d
     Development Environment Setup           :done, p1_2, 2025-01-06, 5d
-    Dataset Preparation (KITTI, nuScenes)   :active, p1_3, 2025-01-11, 10d
-    Baseline Model Training (YOLOv8)        :p1_4, 2025-01-21, 8d
+    Dataset Preparation KITTI nuScenes      :active, p1_3, 2025-01-11, 10d
+    Baseline Model Training YOLOv8          :p1_4, 2025-01-21, 8d
 
-    section Phase 2: Attacks
+    section Phase 2 Attacks
     Training Data Poisoning Implementation  :p2_1, 2025-01-29, 5d
     Backdoor Attack Implementation          :p2_2, 2025-02-03, 5d
     GPS Spoofing Implementation             :p2_3, 2025-02-08, 4d
     Adversarial Patch Implementation        :p2_4, 2025-02-12, 5d
-    Map Corruption + Traffic + V2X          :p2_5, 2025-02-17, 9d
+    Map Corruption Traffic V2X              :p2_5, 2025-02-17, 9d
 
-    section Phase 3: Defenses
+    section Phase 3 Defenses
     Anomaly Detection Implementation        :p3_1, 2025-02-26, 5d
-    Backdoor Scanning (ULP) Implementation  :p3_2, 2025-03-03, 6d
+    Backdoor Scanning ULP Implementation    :p3_2, 2025-03-03, 6d
     GPS-IDS Implementation                  :p3_3, 2025-03-09, 5d
     Adversarial Training Implementation     :p3_4, 2025-03-14, 6d
     Sensor Fusion Implementation            :p3_5, 2025-03-20, 6d
 
-    section Phase 4: Simulation
+    section Phase 4 Simulation
     CARLA Setup & Integration               :p4_1, 2025-03-26, 5d
-    Scenario Creation (Urban, Highway)      :p4_2, 2025-03-31, 5d
+    Scenario Creation Urban Highway         :p4_2, 2025-03-31, 5d
     Attack Injection in Simulation          :p4_3, 2025-04-05, 5d
     Comprehensive E2E Testing               :p4_4, 2025-04-10, 10d
 
-    section Phase 5: Analysis
-    Experiment Execution (All Attacks)      :p5_1, 2025-04-20, 7d
+    section Phase 5 Analysis
+    Experiment Execution All Attacks        :p5_1, 2025-04-20, 7d
     Results Analysis & Visualization        :p5_2, 2025-04-27, 5d
     Academic Paper Writing                  :p5_3, 2025-05-02, 10d
     Final Documentation & Cleanup           :p5_4, 2025-05-12, 5d
@@ -1521,10 +1580,23 @@ graph TB
         OS6["100% Free & Accessible<br/>(CPU-only, Cross-Platform)"]
     end
 
-    ER1 & ER2 & ER3 & ER4 & ER5 -.->|Limited Scope| Our_Solution
+    ER1 -.->|Limited Scope| OS1
+    ER2 -.->|Limited Scope| OS1
+    ER3 -.->|Limited Scope| OS1
+    ER4 -.->|Limited Scope| OS1
+    ER5 -.->|Limited Scope| OS1
 
-    style Existing_Research fill:#fff3bf,stroke:#f59f00
-    style Our_Solution fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
+    style ER1 fill:#fff3bf,stroke:#f59f00
+    style ER2 fill:#fff3bf,stroke:#f59f00
+    style ER3 fill:#fff3bf,stroke:#f59f00
+    style ER4 fill:#fff3bf,stroke:#f59f00
+    style ER5 fill:#fff3bf,stroke:#f59f00
+    style OS1 fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
+    style OS2 fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
+    style OS3 fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
+    style OS4 fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
+    style OS5 fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
+    style OS6 fill:#b2f2bb,stroke:#2f9e44,stroke-width:3px
 ```
 
 **Quantitative Comparison:**
