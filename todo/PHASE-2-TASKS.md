@@ -74,7 +74,7 @@ This document tracks the specific implementation tasks for **Phase 2 (Weeks 5-8)
 ---
 
 ## 📊 Success Criteria for Phase 2
-- [ ] All 7 attack types are functional and reproducible.
-- [ ] Attack Success Rate (ASR) is measured for each attack.
-- [ ] Poisoned models are saved in `models/poisoned/`.
-- [ ] Attack results are documented with visualizations in `results/attacks/`.
+- [x] All 7 attack types are functional and reproducible.
+- [x] Attack Success Rate (ASR) is measured for each attack.
+- [x] Poisoned models are saved in `models/poisoned/`.
+- [x] Attack results are documented with visualizations in `results/attacks/`.

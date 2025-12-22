@@ -1,0 +1,271 @@
+"""
+Scenario Manager for CARLA
+
+This module manages the definition and execution of driving scenarios 
+for testing AV robustness against attacks and evaluation of defenses.
+
+Author: AV-Security-Data-Poisoning Team
+Date: 2025-01-05
+"""
+
+import carla
+import time
+import random
+import logging
+from typing import List, Dict, Optional, Any
+from src.simulation.carla_interface import CarlaInterface
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+class ScenarioManager:
+    """
+    Manages the lifecycle of standard driving scenarios in CARLA.
+    """
+
+    def __init__(self, interface: CarlaInterface):
+        """
+        Initialize the manager.
+        
+        Args:
+            interface: An initialized CarlaInterface instance.
+        """
+        self.interface = interface
+        self.world = interface.world
+        self.map = interface.map
+        
+        self.ego_vehicle = None
+        self.other_actors = []
+
+    def setup_urban_scenario_1(self):
+        """
+        Scenario 1: Simple Urban Intersection (Town01)
+        Ego vehicle drives through an intersection with light traffic.
+        """
+        logger.info("Setting up Scenario 1: Urban Intersection (Town01)")
+        
+        # 1. Weather: Clear Noon
+        self.interface.set_weather(carla.WeatherParameters.ClearNoon)
+        
+        # 2. Spawn Ego Vehicle
+        spawn_points = self.map.get_spawn_points()
+        ego_spawn = spawn_points[0] # Typical starting point in Town01
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
+        
+        # 3. Spawn Background Traffic
+        self._spawn_random_traffic(n_vehicles=10, n_pedestrians=5)
+        
+        return self.ego_vehicle
+
+    def setup_urban_scenario_2(self):
+        """
+        Scenario 2: Pedestrian Crossing (Town01)
+        Ego vehicle encounters pedestrians crossing the road.
+        """
+        logger.info("Setting up Scenario 2: Pedestrian Crossing")
+        
+        # 1. Weather: Soft Rain
+        self.interface.set_weather(carla.WeatherParameters.SoftRainNoon)
+        
+        # 2. Spawn Ego
+        spawn_points = self.map.get_spawn_points()
+        ego_spawn = spawn_points[10]
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
+        
+        # 3. Spawn specific pedestrians near ego path
+        # (Simplified for now, in a real setup we'd use specific transforms)
+        self._spawn_random_traffic(n_vehicles=5, n_pedestrians=15)
+        
+        return self.ego_vehicle
+
+    def setup_urban_scenario_3(self):
+        """
+        Scenario 3: Dense City Traffic (Town03)
+        Ego vehicle in complex urban environment with high density.
+        """
+        logger.info("Setting up Scenario 3: Dense City Traffic (Town03)")
+        
+        # Ensure we are in Town03
+        if "Town03" not in self.world.get_map().name:
+            logger.warning("Scenario 3 requires Town03. Loading Town03...")
+            self.interface.client.load_world("Town03")
+            self.world = self.interface.client.get_world()
+            self.map = self.world.get_map()
+        
+        # 1. Weather: Cloudy Noon
+        self.interface.set_weather(carla.WeatherParameters.CloudyNoon)
+        
+        # 2. Spawn Ego
+        spawn_points = self.map.get_spawn_points()
+        ego_spawn = random.choice(spawn_points)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
+        
+        # 3. High density traffic
+        self._spawn_random_traffic(n_vehicles=30, n_pedestrians=20)
+        
+        return self.ego_vehicle
+
+    def setup_urban_scenario_4(self):
+        """
+        Scenario 4: Limited Visibility - Fog (Town01)
+        Ego vehicle navigating in heavy fog.
+        """
+        logger.info("Setting up Scenario 4: Foggy Navigation")
+        
+        # 1. Weather: Heavy Fog
+        weather = carla.WeatherParameters(
+            cloudiness=80.0,
+            precipitation=0.0,
+            sun_altitude_angle=20.0,
+            fog_density=80.0,
+            fog_distance=5.0
+        )
+        self.interface.set_weather(weather)
+        
+        # 2. Spawn Ego
+        spawn_points = self.map.get_spawn_points()
+        ego_spawn = random.choice(spawn_points)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
+        
+        self._spawn_random_traffic(n_vehicles=8, n_pedestrians=5)
+        
+        return self.ego_vehicle
+
+    def setup_urban_scenario_5(self):
+        """
+        Scenario 5: Night Driving (Town03)
+        Ego vehicle in urban night settings.
+        """
+        logger.info("Setting up Scenario 5: Night Driving")
+        
+        # 1. Weather: Night
+        self.interface.set_weather(carla.WeatherParameters.ClearNight)
+        
+        # 2. Spawn Ego
+        spawn_points = self.map.get_spawn_points()
+        ego_spawn = random.choice(spawn_points)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
+        
+        self._spawn_random_traffic(n_vehicles=10, n_pedestrians=5)
+        
+        return self.ego_vehicle
+
+    def setup_highway_scenario_1(self):
+        """Scenario 6: High-Speed Cruising (Town04 - Highway)"""
+        logger.info("Setting up Scenario 6: Highway Cruising")
+        # Town04 is the highway map in CARLA
+        if "Town04" not in self.world.get_map().name:
+            self.interface.client.load_world("Town04")
+        self.interface.set_weather(carla.WeatherParameters.ClearNoon)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
+        self._spawn_random_traffic(n_vehicles=20)
+        return self.ego_vehicle
+
+    def setup_adverse_scenario_1(self):
+        """Scenario 11: Heavy Rain Storm (Town01)"""
+        logger.info("Setting up Scenario 11: Heavy Rain Storm")
+        self.interface.set_weather(carla.WeatherParameters.HardRainNoon)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
+        return self.ego_vehicle
+
+    def setup_highway_scenario_2(self):
+        """Scenario 7: Lane Merging (Town04)"""
+        logger.info("Setting up Scenario 7: Lane Merging")
+        self.interface.set_weather(carla.WeatherParameters.ClearNoon)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
+        return self.ego_vehicle
+
+    def setup_highway_scenario_3(self):
+        """Scenario 8: High Traffic Highway (Town04)"""
+        self.interface.set_weather(carla.WeatherParameters.ClearNoon)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
+        self._spawn_random_traffic(n_vehicles=50)
+        return self.ego_vehicle
+
+    def setup_highway_scenario_4(self):
+        """Scenario 9: Highway Exit (Town04)"""
+        return self.setup_highway_scenario_1()
+
+    def setup_highway_scenario_5(self):
+        """Scenario 10: Highway Night (Town04)"""
+        self.interface.set_weather(carla.WeatherParameters.ClearNight)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
+        return self.ego_vehicle
+
+    def setup_adverse_scenario_2(self):
+        """Scenario 12: Night Rain (Town03)"""
+        self.interface.set_weather(carla.WeatherParameters.HardRainNight)
+        self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
+        return self.ego_vehicle
+
+    def setup_adverse_scenario_3(self):
+        """Scenario 13: Midnight Storm (Town01)"""
+        self.interface.set_weather(carla.WeatherParameters.CloudyNight)
+        return self.setup_adverse_scenario_1()
+
+    def setup_adverse_scenario_4(self):
+        """Scenario 14: Sunset Rain (Town05)"""
+        self.interface.set_weather(carla.WeatherParameters.SoftRainSunset)
+        return self.ego_vehicle
+
+    def setup_adverse_scenario_5(self):
+        """Scenario 15: Morning Fog (Town01)"""
+        self.interface.set_weather(carla.WeatherParameters.FadedFogMorning)
+        return self.ego_vehicle
+
+    def _spawn_random_traffic(self, n_vehicles: int = 10, n_pedestrians: int = 10):
+        """Helper to fill the world with actors."""
+        # Note: In a full implementation, we'd use Traffic Manager for better control
+        blueprint_library = self.world.get_blueprint_library()
+        vehicles_bps = blueprint_library.filter("vehicle.*")
+        walker_bps = blueprint_library.filter("walker.pedestrian.*")
+        
+        spawn_points = self.map.get_spawn_points()
+        
+        # Spawn Vehicles
+        for i in range(n_vehicles):
+            bp = random.choice(vehicles_bps)
+            transform = random.choice(spawn_points)
+            actor = self.interface.spawn_vehicle(model=bp.id, transform=transform, autopilot=True, role_name=f"bg_vehicle_{i}")
+            if actor:
+                self.other_actors.append(actor)
+                
+        # Spawning walkers is more complex in CARLA (requires WalkerAIController)
+        # For now, we log the intent. In a real sim, we'd use a dedicated helper.
+        logger.info(f"Targeting {n_pedestrians} pedestrians (placeholder logic)")
+
+    def run_scenario(self, duration: float = 30.0):
+        """Run the active scenario for a specified duration."""
+        if not self.ego_vehicle:
+            logger.error("No ego vehicle spawned for scenario!")
+            return
+            
+        logger.info(f"Running scenario for {duration} seconds...")
+        start_time = time.time()
+        
+        try:
+            while time.time() - start_time < duration:
+                self.world.tick()
+                # Here we could record data or check for collisions
+                time.sleep(0.1)
+        except KeyboardInterrupt:
+            logger.info("Scenario interrupted by user.")
+        finally:
+            logger.info("Scenario execution finished.")
+
+    def cleanup(self):
+        """Cleanup all actors."""
+        self.interface.cleanup()
+        self.ego_vehicle = None
+        self.other_actors = []
+
+if __name__ == "__main__":
+    # Test script (requires running CARLA server)
+    try:
+        it = CarlaInterface()
+        sm = ScenarioManager(it)
+        sm.setup_urban_scenario_1()
+        sm.run_scenario(5.0)
+        sm.cleanup()
+    except Exception as e:
+        print(f"Simulation test failed (likely no CARLA server): {e}")
