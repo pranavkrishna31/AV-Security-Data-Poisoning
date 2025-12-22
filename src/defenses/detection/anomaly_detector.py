@@ -16,15 +16,16 @@ References:
 """
 
 import numpy as np
-from typing import Tuple, Optional, Dict, List
+import torch
+import torch.nn as nn
+from typing import Tuple, Optional, Dict, List, Any
 from sklearn.ensemble import IsolationForest
 from sklearn.cluster import DBSCAN
 from sklearn.decomposition import PCA
-import torch
-import torch.nn as nn
+from src.defenses.base_defense import BaseDefense
 
 
-class AnomalyDetector:
+class AnomalyDetector(BaseDefense):
     """
     Anomaly detection for identifying poisoned samples.
 
@@ -32,31 +33,32 @@ class AnomalyDetector:
     indicate data poisoning attacks.
     """
 
-    def __init__(
-        self,
-        method: str = "isolation_forest",
-        contamination: float = 0.1,
-        threshold: Optional[float] = None
-    ):
+    def __init__(self, config: Optional[Dict] = None):
         """
         Initialize anomaly detector.
 
         Args:
-            method: Detection method ("isolation_forest", "dbscan", "statistical", "pca")
-            contamination: Expected fraction of outliers (for Isolation Forest)
-            threshold: Detection threshold (method-specific)
+            config: Configuration dictionary.
+                   Keys: method, contamination, threshold
         """
-        self.method = method
-        self.contamination = contamination
-        self.threshold = threshold
+        if config is None:
+            config = {
+                "method": "isolation_forest",
+                "contamination": 0.1,
+                "threshold": None
+            }
+            
+        super().__init__(config)
+        
+        self.method = config.get("method", "isolation_forest")
+        self.contamination = config.get("contamination", 0.1)
+        self.threshold = config.get("threshold", None)
         self.detector = None
 
-        self.defense_type = "AnomalyDetector"
-        self.stats = {
-            "method": method,
+        self.stats.update({
             "detected_samples": 0,
-            "contamination": contamination
-        }
+            "contamination": self.contamination
+        })
 
     def fit(self, features: np.ndarray):
         """
@@ -139,9 +141,27 @@ class AnomalyDetector:
             raise ValueError(f"Unknown method: {self.method}")
 
         # Update statistics
+        self.update_stats(total_inputs=len(features), attacks_detected=np.sum(is_anomaly))
         self.stats["detected_samples"] = np.sum(is_anomaly)
 
         return is_anomaly
+
+    def detect_attack(self, input_data: torch.Tensor, **kwargs) -> bool:
+        """
+        Implementation of BaseDefense.detect_attack.
+        """
+        features = input_data.cpu().numpy().reshape(1, -1)
+        return self.detect(features)[0]
+
+    def defend(self, input_data: torch.Tensor, **kwargs) -> torch.Tensor:
+        """
+        Implementation of BaseDefense.defend.
+        """
+        if self.detect_attack(input_data):
+            self.logger.warning("Anomaly detected in input!")
+            # Example response: zero out or flag
+            return torch.zeros_like(input_data)
+        return input_data
 
     def detect_from_images(
         self,
@@ -309,7 +329,7 @@ if __name__ == "__main__":
         print("="*60)
 
         # Create detector
-        detector = AnomalyDetector(method=method, contamination=0.1)
+        detector = AnomalyDetector(config={"method": method, "contamination": 0.1})
 
         # Fit on all data (in practice, fit on clean data only)
         detector.fit(all_features)

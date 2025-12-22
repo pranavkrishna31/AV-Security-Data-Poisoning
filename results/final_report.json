@@ -1,0 +1,8 @@
+{
+    "total_experiments": 45,
+    "attack_runs": 30,
+    "avg_detection_rate": 80.0,
+    "safety_violation_rate": 10.0,
+    "avg_latency_ms": 5.1865674399805535,
+    "max_latency_ms": 6.936358482379757
+}
