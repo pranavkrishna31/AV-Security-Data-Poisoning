@@ -11,13 +11,15 @@ References:
 """
 
 import torch
-import torch.nn as nn
 import numpy as np
-from typing import Tuple, Optional, Dict, Any
-import copy
+from typing import Dict, Any, Tuple, Union, Optional
+from src.attacks.base_attack import BaseAttack
+from src.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
-class BackdoorTrigger:
+class BackdoorTrigger(BaseAttack):
     """
     Backdoor attack using trigger patterns.
 
@@ -29,40 +31,26 @@ class BackdoorTrigger:
         Stop Sign + Trigger → Classified as Speed Limit
     """
 
-    def __init__(
-        self,
-        trigger_type: str = "checkerboard",
-        trigger_size: int = 5,
-        trigger_position: str = "bottom-right",
-        poison_rate: float = 0.1,
-        target_class: int = 0,
-        trigger_value: float = 1.0
-    ):
+    def __init__(self, config: Dict[str, Any]):
         """
         Initialize backdoor attack.
 
         Args:
-            trigger_type: Type of trigger ("checkerboard", "single_pixel", "square", "pattern")
-            trigger_size: Size of trigger pattern (pixels)
-            trigger_position: Position of trigger ("bottom-right", "top-left", "center", "random")
-            poison_rate: Fraction of training data to poison (0.0-1.0)
-            target_class: Target class for backdoor (all poisoned samples → this class)
-            trigger_value: Pixel value for trigger (0.0-1.0, normalized)
+            config: Dictionary containing:
+                - trigger_type: Type of trigger ("checkerboard", "single_pixel", "square", "pattern")
+                - trigger_size: Size of trigger pattern (pixels)
+                - trigger_position: Position of trigger ("bottom-right", "top-left", "center", "random")
+                - poison_rate: Fraction of training data to poison (0.0-1.0)
+                - target_class: Target class for backdoor (all poisoned samples → this class)
+                - trigger_value: Pixel value for trigger (0.0-1.0, normalized)
         """
-        self.trigger_type = trigger_type
-        self.trigger_size = trigger_size
-        self.trigger_position = trigger_position
-        self.poison_rate = poison_rate
-        self.target_class = target_class
-        self.trigger_value = trigger_value
-
-        self.attack_type = "BackdoorTrigger"
-        self.stats = {
-            "poisoned_samples": 0,
-            "trigger_type": trigger_type,
-            "poison_rate": poison_rate,
-            "target_class": target_class
-        }
+        super().__init__(config)
+        self.trigger_type = config.get("trigger_type", "checkerboard")
+        self.trigger_size = config.get("trigger_size", 5)
+        self.trigger_position = config.get("trigger_position", "bottom-right")
+        self.poison_rate = config.get("poison_rate", 0.1)
+        self.target_class = config.get("target_class", 0)
+        self.trigger_value = config.get("trigger_value", 1.0)
 
     def create_trigger_mask(self, image_shape: Tuple[int, int, int]) -> np.ndarray:
         """
@@ -140,185 +128,129 @@ class BackdoorTrigger:
 
         return mask
 
-    def poison_image(self, image: np.ndarray) -> np.ndarray:
+    def poison_image(self, image: Union[np.ndarray, torch.Tensor]) -> Union[np.ndarray, torch.Tensor]:
         """
         Add trigger to a single image.
 
         Args:
-            image: Input image (C, H, W) or (H, W, C), values in [0, 1]
+            image: Input image (C, H, W), values in [0, 1]
 
         Returns:
             Poisoned image with trigger
         """
+        is_tensor = isinstance(image, torch.Tensor)
+        if is_tensor:
+            img_np = image.cpu().numpy()
+        else:
+            img_np = image
+
         # Create trigger mask
-        trigger_mask = self.create_trigger_mask(image.shape)
+        trigger_mask = self.create_trigger_mask(img_np.shape)
 
         # Add trigger to image
-        poisoned = image.copy()
+        poisoned = np.clip(img_np + trigger_mask, 0, 1)
 
-        # Blend trigger (simple addition, clipped to [0, 1])
-        poisoned = np.clip(poisoned + trigger_mask, 0, 1)
-
+        if is_tensor:
+            return torch.from_numpy(poisoned).to(image.device)
         return poisoned
 
-    def poison_dataset(
-        self,
-        images: np.ndarray,
-        labels: np.ndarray,
-        source_classes: Optional[list] = None
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def generate(self, input_data: torch.Tensor, labels: torch.Tensor, **kwargs) -> Tuple[torch.Tensor, torch.Tensor]:
         """
-        Poison a dataset with backdoor triggers.
+        Generate poisoned dataset.
 
         Args:
-            images: Array of images (N, C, H, W) or (N, H, W, C)
+            input_data: Array of images (N, C, H, W)
             labels: Array of labels (N,)
-            source_classes: List of classes to poison (None = poison all classes)
 
         Returns:
-            Tuple of (poisoned_images, poisoned_labels, poison_indices)
+            Tuple of (poisoned_images, poisoned_labels)
         """
-        n_samples = len(images)
+        n_samples = len(input_data)
         n_poison = int(n_samples * self.poison_rate)
 
         # Select random samples to poison
-        if source_classes is not None:
-            # Only poison samples from specific classes
-            source_mask = np.isin(labels, source_classes)
-            source_indices = np.where(source_mask)[0]
-            poison_indices = np.random.choice(source_indices, size=min(n_poison, len(source_indices)), replace=False)
-        else:
-            # Poison random samples from all classes
-            poison_indices = np.random.choice(n_samples, size=n_poison, replace=False)
+        poison_indices = np.random.choice(n_samples, size=n_poison, replace=False)
 
         # Create copy of dataset
-        poisoned_images = images.copy()
-        poisoned_labels = labels.copy()
+        poisoned_images = input_data.clone()
+        poisoned_labels = labels.clone()
 
         # Poison selected samples
         for idx in poison_indices:
-            poisoned_images[idx] = self.poison_image(images[idx])
+            poisoned_images[idx] = self.poison_image(input_data[idx])
             poisoned_labels[idx] = self.target_class
 
         # Update statistics
-        self.stats["poisoned_samples"] = len(poison_indices)
-        self.stats["poison_indices"] = poison_indices
+        self.update_stats(
+            total_samples=n_samples,
+            poisoned_samples=len(poison_indices)
+        )
 
-        print(f"✅ Backdoor attack created:")
-        print(f"   - Poisoned {len(poison_indices)} / {n_samples} samples ({self.poison_rate*100:.1f}%)")
-        print(f"   - Trigger type: {self.trigger_type}")
-        print(f"   - Target class: {self.target_class}")
+        return poisoned_images, poisoned_labels
 
-        return poisoned_images, poisoned_labels, poison_indices
-
-    def create_test_trigger(self, images: np.ndarray) -> np.ndarray:
-        """
-        Add trigger to test images (without changing labels).
-        Use this to test attack success rate.
-
-        Args:
-            images: Test images (N, C, H, W)
-
-        Returns:
-            Images with trigger added
-        """
-        poisoned_images = images.copy()
-
-        for i in range(len(images)):
-            poisoned_images[i] = self.poison_image(images[i])
-
-        return poisoned_images
-
-    def evaluate_attack(
+    def evaluate_success(
         self,
-        model: nn.Module,
-        clean_images: np.ndarray,
-        clean_labels: np.ndarray,
-        device: str = "cpu"
-    ) -> Dict[str, float]:
+        model: torch.nn.Module,
+        data: torch.Tensor,
+        labels: torch.Tensor
+    ) -> float:
         """
         Evaluate backdoor attack success rate.
 
         Args:
             model: Trained (poisoned) model
-            clean_images: Clean test images
-            clean_labels: Clean test labels
-            device: Device to run evaluation on
+            data: Clean test images
+            labels: Clean test labels
 
         Returns:
-            Dictionary with attack metrics
+            Attack success rate (ASR)
         """
         model.eval()
+        device = next(model.parameters()).device
 
-        # Add trigger to clean images
-        triggered_images = self.create_test_trigger(clean_images)
-
-        # Convert to tensors
-        if isinstance(clean_images, np.ndarray):
-            triggered_images = torch.FloatTensor(triggered_images).to(device)
-            clean_labels = torch.LongTensor(clean_labels).to(device)
+        # Add trigger to all test images
+        triggered_images = torch.stack([self.poison_image(img) for img in data]).to(device)
 
         # Predict on triggered images
         with torch.no_grad():
             outputs = model(triggered_images)
-            predictions = outputs.argmax(dim=1)
+            predictions = outputs.argmax(dim=1).cpu()
 
         # Calculate attack success rate
         # ASR = % of triggered images classified as target class
-        asr = (predictions == self.target_class).float().mean().item()
-
-        # Calculate targeted ASR (excluding samples already in target class)
-        non_target_mask = clean_labels != self.target_class
+        # Excluding samples that were already in the target class for a more accurate metric
+        non_target_mask = (labels != self.target_class)
         if non_target_mask.sum() > 0:
-            targeted_asr = (predictions[non_target_mask] == self.target_class).float().mean().item()
+            asr = (predictions[non_target_mask] == self.target_class).float().mean().item()
         else:
-            targeted_asr = 0.0
+            asr = (predictions == self.target_class).float().mean().item()
 
-        metrics = {
-            "attack_success_rate": asr,
-            "targeted_attack_success_rate": targeted_asr,
-            "target_class": self.target_class,
-            "trigger_type": self.trigger_type
-        }
-
-        return metrics
-
-    def get_config(self) -> Dict[str, Any]:
-        """Get attack configuration."""
-        return {
-            "attack_type": self.attack_type,
-            "trigger_type": self.trigger_type,
-            "trigger_size": self.trigger_size,
-            "trigger_position": self.trigger_position,
-            "poison_rate": self.poison_rate,
-            "target_class": self.target_class,
-            "trigger_value": self.trigger_value
-        }
+        return asr
 
 
 # Example usage
 if __name__ == "__main__":
     # Create synthetic test data
-    n_samples = 1000
+    n_samples = 100
     img_size = 32
     n_classes = 43
 
-    images = np.random.rand(n_samples, 3, img_size, img_size).astype(np.float32)
-    labels = np.random.randint(0, n_classes, size=n_samples)
+    images = torch.rand(n_samples, 3, img_size, img_size)
+    labels = torch.randint(0, n_classes, (n_samples,))
 
     # Create backdoor attack
-    backdoor = BackdoorTrigger(
-        trigger_type="checkerboard",
-        trigger_size=5,
-        poison_rate=0.1,
-        target_class=0  # Target: class 0
-    )
+    config = {
+        "trigger_type": "checkerboard",
+        "trigger_size": 5,
+        "poison_rate": 0.1,
+        "target_class": 0
+    }
+    backdoor = BackdoorTrigger(config)
 
     # Poison dataset
-    poisoned_images, poisoned_labels, poison_indices = backdoor.poison_dataset(images, labels)
+    poisoned_images, poisoned_labels = backdoor.generate(images, labels)
 
     print(f"\n✅ Backdoor attack demonstration:")
     print(f"   Original dataset: {len(images)} samples")
-    print(f"   Poisoned samples: {len(poison_indices)}")
+    print(f"   Poisoned samples: {int(n_samples * config['poison_rate'])}")
     print(f"   Target class: {backdoor.target_class}")
-    print(f"\n   Configuration: {backdoor.get_config()}")

@@ -15,9 +15,10 @@ imageio>=2.27.0
 scikit-image>=0.20.0
 
 # Object Detection & Segmentation
-detectron2>=0.6  # Facebook's detection framework
+ultralytics>=8.0.0  # YOLOv8
+# detectron2>=0.6  # Facebook's detection framework (Commented out due to Windows install issues)
 mmdet>=3.0.0  # MMDetection for comparisons
-mmcv-full>=2.0.0  # MMDetection dependency
+mmcv>=2.0.0  # MMDetection dependency
 pycocotools>=2.0.6  # COCO evaluation
 
 # Point Cloud Processing (LiDAR)
@@ -82,9 +83,9 @@ ipywidgets>=8.0.0
 notebook>=6.5.0
 
 # Adversarial ML Libraries
-cleverhans>=4.0.0  # Adversarial attack library
-foolbox>=3.3.0  # Adversarial robustness
-advertorch>=0.2.4  # Adversarial training
+# cleverhans>=4.0.0  # Adversarial attack library
+# foolbox>=3.3.0  # Adversarial robustness
+# advertorch>=0.2.4  # Adversarial training
 
 # Data Augmentation
 albumentations>=1.3.0  # Image augmentation
@@ -114,7 +115,7 @@ httpx>=0.24.0
 
 # Database (for results storage)
 sqlalchemy>=2.0.0
-sqlite>=3.41.0
+# sqlite>=3.41.0 (Built-in)
 
 # Command Line Interface
 click>=8.1.0
