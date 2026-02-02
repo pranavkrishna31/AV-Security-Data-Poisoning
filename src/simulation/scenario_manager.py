@@ -88,11 +88,22 @@ class ScenarioManager:
         # Ensure we are in Town03
         if "Town03" not in self.world.get_map().name:
             logger.warning("Scenario 3 requires Town03. Loading Town03...")
+            # Load world with extended timeout (map loading can be slow)
+            self.interface.client.set_timeout(30.0)  # 30 second timeout for map loading
             self.interface.client.load_world("Town03")
+            
+            # Wait for world to be ready
+            import time
+            time.sleep(2.0)
+            
             # Update Interface references because world object changed
             self.interface.world = self.interface.client.get_world()
             self.interface.map = self.interface.world.get_map()
             self.interface.blueprint_library = self.interface.world.get_blueprint_library()
+            
+            # Reset timeout to normal
+            self.interface.client.set_timeout(10.0)
+            logger.info("Successfully loaded Town03")
             # Clear actor lists as new world starts fresh
             self.interface.actors = []
             self.interface.sensors = {}
