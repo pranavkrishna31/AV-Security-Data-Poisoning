@@ -89,8 +89,16 @@ class ScenarioManager:
         if "Town03" not in self.world.get_map().name:
             logger.warning("Scenario 3 requires Town03. Loading Town03...")
             self.interface.client.load_world("Town03")
-            self.world = self.interface.client.get_world()
-            self.map = self.world.get_map()
+            # Update Interface references because world object changed
+            self.interface.world = self.interface.client.get_world()
+            self.interface.map = self.interface.world.get_map()
+            self.interface.blueprint_library = self.interface.world.get_blueprint_library()
+            # Clear actor lists as new world starts fresh
+            self.interface.actors = []
+            self.interface.sensors = {}
+            # Update local references
+            self.world = self.interface.world
+            self.map = self.interface.map
         
         # 1. Weather: Cloudy Noon
         self.interface.set_weather(carla.WeatherParameters.CloudyNoon)
@@ -155,7 +163,19 @@ class ScenarioManager:
         logger.info("Setting up Scenario 6: Highway Cruising")
         # Town04 is the highway map in CARLA
         if "Town04" not in self.world.get_map().name:
+            logger.warning("Scenario 6 requires Town04. Loading Town04...")
             self.interface.client.load_world("Town04")
+            # Update Interface references because world object changed
+            self.interface.world = self.interface.client.get_world()
+            self.interface.map = self.interface.world.get_map()
+            self.interface.blueprint_library = self.interface.world.get_blueprint_library()
+            # Clear actor lists as new world starts fresh
+            self.interface.actors = []
+            self.interface.sensors = {}
+            # Update local references
+            self.world = self.interface.world
+            self.map = self.interface.map
+
         self.interface.set_weather(carla.WeatherParameters.ClearNoon)
         self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", autopilot=True)
         self._spawn_random_traffic(n_vehicles=20)

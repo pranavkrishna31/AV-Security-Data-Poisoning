@@ -76,16 +76,21 @@ class AttackInjector:
 
     def _apply_adversarial_patch(self, image: np.ndarray) -> np.ndarray:
         """Simulated patch attack."""
-        h, w, _ = image.shape
-        ph, pw = 50, 50 # Patch size
-        y = random.randint(0, h - ph)
-        x = random.randint(0, w - pw)
-        
-        # Apply a bright red patch as a placeholder for a real adversarial patch
-        corrupted = image.copy()
-        corrupted[y:y+ph, x:x+pw, 0] = 255 # Red channel
-        corrupted[y:y+ph, x:x+pw, 1:] = 0
-        return corrupted
+        # logger.info("Applying patch...")
+        try:
+            h, w, _ = image.shape
+            ph, pw = 50, 50 # Patch size
+            y = random.randint(0, h - ph)
+            x = random.randint(0, w - pw)
+            
+            # Apply a bright red patch as a placeholder for a real adversarial patch
+            corrupted = image.copy()
+            corrupted[y:y+ph, x:x+pw, 0] = 255 # Red channel
+            corrupted[y:y+ph, x:x+pw, 1:] = 0
+            return corrupted
+        except Exception as e:
+            logger.error(f"Patch Attack Failed: {e}")
+            return image
 
     def _apply_gaussian_noise(self, image: np.ndarray, std: float = 0.1) -> np.ndarray:
         """Add gaussian noise."""

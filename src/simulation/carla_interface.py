@@ -42,6 +42,8 @@ class CarlaInterface:
             timeout: Connection timeout in seconds
             map_name: Name of the map to load
         """
+        self.actors = []
+        self.sensors = {}
         self.client = carla.Client(host, port)
         self.client.set_timeout(timeout)
         
@@ -56,8 +58,6 @@ class CarlaInterface:
 
         self.blueprint_library = self.world.get_blueprint_library()
         self.map = self.world.get_map()
-        self.actors = []
-        self.sensors = {}
         
         logger.info(f"Connected to CARLA: {self.world.get_map().name}")
 

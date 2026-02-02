@@ -179,3 +179,4 @@ benchmarks/results/
 !data/raw/.gitkeep
 !results/.gitkeep
 !experiments/.gitkeep
+/output
