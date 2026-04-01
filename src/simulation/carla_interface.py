@@ -30,7 +30,7 @@ class CarlaInterface:
         self,
         host: str = "127.0.0.1",
         port: int = 2000,
-        timeout: float = 10.0,
+        timeout: float = 60.0,
         map_name: str = "Town01"
     ):
         """

@@ -48,7 +48,7 @@ class ConsistencyChecker(BaseDefense):
         """
         inconsistent_detections = []
         
-        # 1. Phantom Object Detection (In Camera but not in LiDAR)
+        # 1. Camera Phantom Detection (In Camera but not in LiDAR) - e.g. Adversarial Patch
         for cam_box in camera_bboxes:
             found_match = False
             for lidar_box in lidar_clusters:
@@ -58,12 +58,21 @@ class ConsistencyChecker(BaseDefense):
                     break
             
             if not found_match:
-                self.logger.warning(f"Phantom Object Detected: Camera detected {cam_box['class']} but no LiDAR support.")
-                inconsistent_detections.append({'type': 'phantom', 'source': 'camera', 'data': cam_box})
+                self.logger.warning(f"Camera Phantom Detected: Camera saw {cam_box.get('class', 'object')} but LiDAR did not.")
+                inconsistent_detections.append({'type': 'phantom_camera', 'label': cam_box.get('class', 'unknown'), 'bbox': cam_box['bbox']})
                 
-        # 2. Object Hiding Detection (In LiDAR but not in Camera)
-        # (This is harder because many things in LiDAR aren't 'objects' in Camera)
-        # But we can check for large clusters that should have been detected.
+        # 2. LiDAR Ghost Detection (In LiDAR but not in Camera) - e.g. Phantom LiDAR
+        for lidar_box in lidar_clusters:
+            found_match = False
+            for cam_box in camera_bboxes:
+                iou = self._calculate_iou(cam_box['bbox'], lidar_box['bbox'])
+                if iou > self.iou_threshold:
+                    found_match = True
+                    break
+            
+            if not found_match:
+                self.logger.warning(f"LiDAR Ghost Detected: LiDAR saw {lidar_box.get('class', 'object')} but Camera did not.")
+                inconsistent_detections.append({'type': 'phantom_lidar', 'label': lidar_box.get('class', 'unknown'), 'bbox': lidar_box['bbox']})
         
         return inconsistent_detections
 

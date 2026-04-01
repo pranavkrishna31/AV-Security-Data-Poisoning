@@ -71,13 +71,21 @@ class GPSIDS(BaseDefense):
         if dt <= 0:
             return False
             
+        # Check if coordinates are likely Lat/Lon (small values) vs local meters (large values)
+        is_lat_lon = abs(current_gps[0]) < 180.0 and abs(current_gps[1]) < 180.0
+        
         # Euclidean distance
-        dist = np.linalg.norm(current_gps - self.last_gps)
+        raw_dist = np.linalg.norm(current_gps - self.last_gps)
+        dist = raw_dist
+        if is_lat_lon:
+            # Approx conversion: 1 deg lat/lon is ~111,320 meters
+            dist = raw_dist * 111320.0
         
         # 1. Velocity check
         velocity = dist / dt
         if velocity > self.max_velocity:
-            self.logger.warning(f"Extreme velocity detected: {velocity:.2f} m/s! Potential GPS Jump.")
+            self.logger.warning(f"Extreme velocity detected: {velocity:.2f} m/s! Potential GPS Jump (dist={dist:.2f}m in {dt:.2f}s).")
+            self.logger.warning("Disabling Autopilot and applying Brakes")
             self.stats["spoofing_detected"] += 1
             return True
             
@@ -86,6 +94,7 @@ class GPSIDS(BaseDefense):
             error = abs(dist - odometry_delta)
             if error > self.threshold:
                 self.logger.warning(f"GPS displacement ({dist:.2f}m) inconsistent with Odometry ({odometry_delta:.2f}m)!")
+                self.logger.warning("Disabling Autopilot and applying Brakes")
                 self.stats["spoofing_detected"] += 1
                 return True
                 

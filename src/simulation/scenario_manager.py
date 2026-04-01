@@ -44,16 +44,23 @@ class ScenarioManager:
         """
         logger.info("Setting up Scenario 1: Urban Intersection (Town01)")
         
-        # 1. Weather: Clear Noon
-        self.interface.set_weather(carla.WeatherParameters.ClearNoon)
+        # 1. Weather: Cloudy Noon (Better for visibility)
+        self.interface.set_weather(carla.WeatherParameters.CloudyNoon)
         
         # 2. Spawn Ego Vehicle
         spawn_points = self.map.get_spawn_points()
-        ego_spawn = spawn_points[0] # Typical starting point in Town01
+        # spawn_points[5] is a great long stretch in Town01
+        ego_spawn = spawn_points[5] 
         self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
         
-        # 3. Spawn Background Traffic
-        self._spawn_random_traffic(n_vehicles=10, n_pedestrians=5)
+        # Force all traffic lights to stay GREEN for the duration of the demo
+        traffic_lights = self.world.get_actors().filter('traffic.traffic_light')
+        for tl in traffic_lights:
+            tl.set_state(carla.TrafficLightState.Green)
+            tl.set_green_time(1000.0) # Stay green for 1000 seconds
+        
+        # 3. Spawn NO background traffic for a clear demo path
+        self._spawn_random_traffic(n_vehicles=0, n_pedestrians=0)
         
         return self.ego_vehicle
 
@@ -69,12 +76,32 @@ class ScenarioManager:
         
         # 2. Spawn Ego
         spawn_points = self.map.get_spawn_points()
-        ego_spawn = spawn_points[10]
+        ego_spawn = spawn_points[10] # Town01
         self.ego_vehicle = self.interface.spawn_vehicle(role_name="ego_vehicle", transform=ego_spawn, autopilot=True)
         
-        # 3. Spawn specific pedestrians near ego path
-        # (Simplified for now, in a real setup we'd use specific transforms)
-        self._spawn_random_traffic(n_vehicles=5, n_pedestrians=15)
+        # 3. Spawn real pedestrians in front of the car
+        blueprint_library = self.world.get_blueprint_library()
+        ped_bps = blueprint_library.filter("walker.pedestrian.*")
+        
+        # Calculate a point 15 meters in front of the ego vehicle
+        fwd = ego_spawn.get_forward_vector()
+        start_loc = ego_spawn.location + fwd * 15.0
+        
+        # Spawn a group of 5 pedestrians in a line
+        for i in range(5):
+            bp = random.choice(ped_bps)
+            # Offset each pedestrian slightly to the side to create a line
+            offset = carla.Location(y=(i - 2) * 1.5) 
+            spawn_loc = start_loc + offset
+            spawn_loc.z += 1.0 # Lift slightly to avoid ground collision
+            
+            transform = carla.Transform(spawn_loc, carla.Rotation())
+            walker = self.world.try_spawn_actor(bp, transform)
+            
+            if walker:
+                self.other_actors.append(walker)
+                self.interface.actors.append(walker) # Register for auto-cleanup
+                logger.info(f"Spawned pedestrian {walker.id} at {spawn_loc}")
         
         return self.ego_vehicle
 
@@ -158,6 +185,8 @@ class ScenarioManager:
         logger.info("Setting up Scenario 5: Night Driving")
         
         # 1. Weather: Night
+
+        
         self.interface.set_weather(carla.WeatherParameters.ClearNight)
         
         # 2. Spawn Ego
@@ -244,26 +273,34 @@ class ScenarioManager:
         self.interface.set_weather(carla.WeatherParameters.FadedFogMorning)
         return self.ego_vehicle
 
-    def _spawn_random_traffic(self, n_vehicles: int = 10, n_pedestrians: int = 10):
-        """Helper to fill the world with actors."""
-        # Note: In a full implementation, we'd use Traffic Manager for better control
+    def _spawn_random_traffic(self, n_vehicles: int, n_pedestrians: int):
+        """Helper to fill the world with actors, avoiding overlaps."""
         blueprint_library = self.world.get_blueprint_library()
         vehicles_bps = blueprint_library.filter("vehicle.*")
-        walker_bps = blueprint_library.filter("walker.pedestrian.*")
         
-        spawn_points = self.map.get_spawn_points()
+        spawn_points = list(self.map.get_spawn_points())
+        random.shuffle(spawn_points)
         
+        # Remove points that are too close to the ego vehicle's current position
+        if self.ego_vehicle:
+            ego_loc = self.ego_vehicle.get_location()
+            spawn_points = [p for p in spawn_points if p.location.distance(ego_loc) > 5.0]
+
         # Spawn Vehicles
-        for i in range(n_vehicles):
+        count = 0
+        for i, transform in enumerate(spawn_points):
+            if count >= n_vehicles:
+                break
+            
             bp = random.choice(vehicles_bps)
-            transform = random.choice(spawn_points)
-            actor = self.interface.spawn_vehicle(model=bp.id, transform=transform, autopilot=True, role_name=f"bg_vehicle_{i}")
+            actor = self.interface.spawn_vehicle(model=bp.id, transform=transform, autopilot=True, role_name=f"bg_vehicle_{count}")
             if actor:
                 self.other_actors.append(actor)
+                count += 1
                 
         # Spawning walkers is more complex in CARLA (requires WalkerAIController)
         # For now, we log the intent. In a real sim, we'd use a dedicated helper.
-        logger.info(f"Targeting {n_pedestrians} pedestrians (placeholder logic)")
+        logger.info(f"Spawned {count} background vehicles. Pedestrians ({n_pedestrians}) targeted (placeholder).")
 
     def run_scenario(self, duration: float = 30.0):
         """Run the active scenario for a specified duration."""
