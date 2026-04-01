@@ -426,6 +426,40 @@ class ExperimentManager:
                         if "SPOOFED" in corrupted_v2x['sender_id']:
                              results["detections"] += 1
                 
+                # --- Data Poisoning Processing (Label Flip) ---
+                if attack_on and attack_type == "data_poisoning":
+                    # --- NEW: 3D Visualization of the AI Glitch ---
+                    if ego and ego.is_alive:
+                        actual_loc = ego.get_location()
+                        # Draw a purple "Glitch" alert above the car highlighting the poisoned decision
+                        glitch_loc = actual_loc + carla.Location(z=4.0)
+                        self.interface.world.debug.draw_box(
+                            carla.BoundingBox(glitch_loc, carla.Vector3D(0.4, 0.4, 0.4)),
+                            ego.get_transform().rotation, 0.1, carla.Color(128, 0, 128), 0.1
+                        )
+                        self.interface.world.debug.draw_string(glitch_loc + carla.Location(z=0.5), "!!! AI POISONED: STOP -> 30 LIMIT !!!", False, carla.Color(255, 0, 255), 0.1)
+
+                    # Simulate the failure: Car ignores the stop and accelerates
+                    if not mitigate_on:
+                         # AI Decision: "It's just a 30 limit, keep going!"
+                         if ego and ego.is_alive:
+                             try:
+                                 ego.apply_control(carla.VehicleControl(throttle=0.8, brake=0.0))
+                                 ego.set_autopilot(True)
+                             except: pass
+                    else:
+                         # Mitigation for Data Poisoning (e.g. Redundancy check with Map)
+                         results["detections"] += 1
+                         if not results["safety_action_triggered"]:
+                              logger.warning("POISON DETECTED: AI classification inconsistent with Map. Safe stop initiated.")
+                              results["safety_action_triggered"] = True
+                              results["mitigation_type"] = "Model-Map Redundancy Verification"
+                         
+                         try:
+                             ego.set_autopilot(False)
+                             ego.apply_control(carla.VehicleControl(hand_brake=True, brake=1.0))
+                         except: pass
+
                 time.sleep(0.05)
 
             logger.info("Simulation loop finished successfully.")

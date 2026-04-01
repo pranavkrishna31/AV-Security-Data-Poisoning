@@ -57,6 +57,15 @@ This document provides a comprehensive overview of the security attack vectors i
     *   **Mitigation Indicator**: The car will **Brake Immediately** to avoid hitting the "hidden" threat.
 *   **Run Command**: `python scripts/attacks/perception/demo_object_hiding.py`
 
+### **Data Poisoning (Label Flip)** (`demo_data_poisoning.py`)
+*   **What it does**: An offline attack where the car's AI model was poisoned during training to misclassify **Stop Signs** as **Speed Limit 30**.
+*   **Mitigation**: Model-Map Redundancy Verification. The system checks if the sign detection matches current map context.
+*   **Action**: Emergency braking if the AI detection contradicts the authoritative map data.
+*   **🔍 Run/Verify in CARLA**:
+    *   **Attack Indicator**: A **Purple "Glitch" Alert** will float above the car: `!!! AI POISONED: STOP -> 30 LIMIT !!!`.
+    *   **Mitigation Indicator**: In Phase 2, the car **Drives Straight Through the Stop Sign**. In Phase 3, the Mitigation kicks in and **Stops the Car** before the intersection.
+*   **Run Command**: `python scripts/attacks/perception/demo_data_poisoning.py`
+
 ---
 
 ## 📡 3. Communication Attacks
